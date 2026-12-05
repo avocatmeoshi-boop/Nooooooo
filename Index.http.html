@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>noulapp0 — Tchat International Blockchain & Géolocalisé</title>
+    <meta name="theme-color" content="#090d16">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="noulapp0 : Messagerie internationale chiffrée par blockchain, géolocalisée de pays à lieu précis.">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#070b14',
+                            card: '#0f1626',
+                            elevated: '#162036',
+                            border: '#1e2d4a',
+                            cyan: '#00f0ff',
+                            emerald: '#10b981',
+                            purple: '#8b5cf6',
+                            pink: '#ec4899'
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'scan': 'scan 2s linear infinite',
+                    },
+                    keyframes: {
+                        scan: {
+                            '0%': { transform: 'translateY(-100%)' },
+                            '100%': { transform: 'translateY(100%)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Styles personnalisés pour ergonomie mobile & scrollbar discrète */
+        body {
+            background-color: #070b14;
+            color: #f1f5f9;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070b14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e2d4a;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00f0ff;
+        }
+        .glass-panel {
+            background: rgba(15, 22, 38, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(30, 45, 74, 0.8);
+        }
+        .neon-glow {
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.25);
+        }
+        .emerald-glow {
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.25);
+        }
+        /* Empreinte digitale animation */
+        .fingerprint-scanner {
+            position: relative;
+            overflow: hidden;
+        }
+        .fingerprint-scanner::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 3px;
+            background: linear-gradient(90deg, transparent, #00f0ff, transparent);
+            animation: scan 1.8s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- ==================== ÉCRAN D'ONBOARDING / AUTHENTIFICATION BIOMÉTRIQUE ==================== -->
+    <div id="onboarding-screen" class="fixed inset-0 z-50 bg-cyber-bg flex flex-col items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-md glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl border border-cyan-500/30 relative">
+            <!-- Badge Sécurité -->
+            <div class="flex justify-between items-center mb-6">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    BLOCKCHAIN E2E v4.2
+                </span>
+                <button onclick="installPWA()" id="pwa-install-btn-onboard" class="text-xs text-cyan-400 hover:underline flex items-center gap-1">
+                    <i class="fa-solid fa-download"></i> Installer PWA
+                </button>
+            </div>
+
+            <!-- Logo PWA Vectoriel noulapp0 -->
+            <div class="flex flex-col items-center text-center mb-6">
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-cyan-500 via-blue-600 to-purple-700 p-0.5 shadow-lg neon-glow mb-3">
+                    <div class="w-full h-full bg-cyber-bg rounded-2xl flex items-center justify-center relative overflow-hidden">
+                        <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M32 6L54 18V46L32 58L10 46V18L32 6Z" stroke="url(#grad1)" stroke-width="3" stroke-linejoin="round"/>
+                            <circle cx="32" cy="32" r="10" stroke="#00f0ff" stroke-width="2.5"/>
+                            <path d="M22 32C22 26.4772 26.4772 22 32 22" stroke="#10b981" stroke-width="3" stroke-linecap="round"/>
+                            <circle cx="32" cy="32" r="3" fill="#00f0ff"/>
+                            <defs>
+                                <linearGradient id="grad1" x1="10" y1="6" x2="54" y2="58" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#00f0ff"/>
+                                    <stop offset="1" stop-color="#8b5cf6"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+                <h1 class="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 bg-clip-text text-transparent">
+                    noulapp0
+                </h1>
+                <p class="text-xs text-slate-400 mt-1">Tchat International Décentralisé • Pays → Lieu</p>
+            </div>
+
+            <!-- Choix du mode d'identité -->
+            <div class="space-y-4 mb-6">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">1. Choisissez votre identité</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" id="mode-ghost-btn" onclick="selectIdentityMode('ghost')" class="p-3.5 rounded-2xl border-2 border-cyan-400 bg-cyan-500/10 text-left transition-all">
+                        <div class="flex items-center justify-between mb-1">
+                            <i class="fa-solid fa-user-secret text-xl text-cyan-400"></i>
+                            <span class="w-3 h-3 rounded-full bg-cyan-400"></span>
+                        </div>
+                        <div class="font-bold text-sm text-white">Mode Fantôme</div>
+                        <div class="text-[11px] text-slate-400 leading-tight mt-0.5">Anonymat total. Clé jetable sans pseudo.</div>
+                    </button>
+
+                    <button type="button" id="mode-pseudo-btn" onclick="selectIdentityMode('pseudo')" class="p-3.5 rounded-2xl border border-cyber-border bg-cyber-card hover:border-slate-600 text-left transition-all">
+                        <div class="flex items-center justify-between mb-1">
+                            <i class="fa-solid fa-id-badge text-xl text-purple-400"></i>
+                            <span class="w-3 h-3 rounded-full border border-slate-600"></span>
+                        </div>
+                        <div class="font-bold text-sm text-white">Mode Pseudo</div>
+                        <div class="text-[11px] text-slate-400 leading-tight mt-0.5">Choisissez un alias signé sur la chaîne.</div>
+                    </button>
+                </div>
+
+                <!-- Champ Pseudo (masqué en mode Fantôme) -->
+                <div id="pseudo-input-container" class="hidden transition-all">
+                    <label class="block text-xs text-slate-400 mb-1">Votre Pseudonyme Crypté</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-3 flex items-center text-purple-400 font-mono">@</span>
+                        <input type="text" id="custom-pseudo-input" placeholder="Ex: CyberVoyageur33" maxlength="20"
+                            class="w-full bg-cyber-bg border border-cyber-border rounded-xl py-2.5 pl-8 pr-4 text-sm text-white focus:outline-none focus:border-purple-500">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Vérification Biométrique Empreinte + Hash Blockchain -->
+            <div class="space-y-3 mb-6">
+                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400">2. Vérification ID & Empreinte Biométrique</label>
+                <div class="bg-cyber-bg border border-cyber-border rounded-2xl p-4 flex items-center gap-4">
+                    <button type="button" id="fingerprint-btn" onclick="triggerBiometricScan()"
+                        class="w-16 h-16 rounded-2xl bg-cyber-elevated border border-cyan-500/40 flex items-center justify-center text-cyan-400 hover:bg-cyan-500/20 active:scale-95 transition-all shrink-0">
+                        <i id="fingerprint-icon" class="fa-solid fa-fingerprint text-3xl"></i>
+                    </button>
+                    <div class="flex-1 min-w-0">
+                        <div id="biometric-status" class="text-sm font-semibold text-white">Appuyez sur l'empreinte</div>
+                        <div id="biometric-hash" class="text-[11px] font-mono text-slate-400 truncate mt-0.5">En attente de signature biométrique...</div>
+                        <div class="mt-1.5 flex items-center gap-2">
+                            <span id="biometric-badge" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-mono">NON VÉRIFIÉ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Acceptation Règles & Entrée -->
+            <div class="space-y-4">
+                <label class="flex items-start gap-2.5 cursor-pointer text-xs text-slate-400">
+                    <input type="checkbox" id="accept-rules-checkbox" checked class="mt-0.5 rounded border-slate-700 bg-cyber-bg text-cyan-500 focus:ring-0">
+                    <span>J'accepte les <button type="button" onclick="openModal('rules-modal')" class="text-cyan-400 underline">Règles Communautaires (style X.com)</button> et la protection <strong class="text-slate-300">UCC 1-308</strong>.</span>
+                </label>
+
+                <button type="button" onclick="enterApp()" id="enter-app-btn"
+                    class="w-full py-3.5 rounded-2xl font-bold text-sm bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 shadow-lg hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Accéder au réseau noulapp0
+                </button>
+            </div>
+
+            <div class="mt-5 pt-3 border-t border-cyber-border/60 text-center text-[10px] text-slate-500 font-mono">
+                Tous droits protégés — UCC 1-308 (Without Prejudice)
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== INTERFACE PRINCIPALE DE L'APPLICATION ==================== -->
+    <div id="main-app" class="hidden flex-col min-h-screen max-w-5xl mx-auto w-full border-x border-cyber-border/50 bg-cyber-bg shadow-2xl">
+        
+        <!-- EN-TÊTE FIXE (HEADER) -->
+        <header class="sticky top-0 z-30 glass-panel border-b border-cyber-border px-3 sm:px-5 py-2.5">
+            <div class="flex items-center justify-between gap-2">
+                <!-- Logo & Statut Blockchain -->
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-purple-600 p-0.5 shrink-0">
+                        <div class="w-full h-full bg-cyber-bg rounded-[10px] flex items-center justify-center">
+                            <svg class="w-5 h-5" viewBox="0 0 64 64" fill="none">
+                                <path d="M32 6L54 18V46L32 58L10 46V18L32 6Z" stroke="#00f0ff" stroke-width="4"/>
+                                <circle cx="32" cy="32" r="9" stroke="#10b981" stroke-width="4"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-extrabold text-base tracking-tight text-white">noulapp0</span>
+                            <span class="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                                <i class="fa-solid fa-lock text-[9px]"></i> E2E Chain
+                            </span>
+                        </div>
+                        <div id="header-user-badge" class="text-[11px] font-mono text-cyan-400 truncate max-w-[140px] sm:max-w-[220px]">
+                            Fantôme #8F3A • 0x7F9A...3B2E
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions Rapides : Don Stripe, Règles, Profil -->
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <button onclick="openStripeP2PModal()" title="Envoyer de l'argent via Stripe" class="px-2.5 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95">
+                        <i class="fa-solid fa-money-bill-transfer"></i>
+                        <span class="hidden sm:inline">Envoyer €</span>
+                    </button>
+
+                    <button onclick="openModal('stripe-modal')" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-md transition-all active:scale-95">
+                        <i class="fa-brands fa-stripe-s"></i>
+                        <span>Faire un don</span>
+                    </button>
+
+                    <button onclick="openModal('rules-modal')" title="Règles Communautaires X.com" class="p-2 rounded-xl bg-cyber-elevated hover:bg-slate-800 text-slate-300 border border-cyber-border transition-colors">
+                        <i class="fa-solid fa-scale-balanced text-xs"></i>
+                    </button>
+
+                    <button onclick="openModal('profile-modal')" title="Identité & Biométrie" class="p-2 rounded-xl bg-cyber-elevated hover:bg-slate-800 text-cyan-400 border border-cyber-border transition-colors">
+                        <i class="fa-solid fa-fingerprint text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- BARRE DE SÉLECTION HIÉRARCHIQUE EN CASCADE (PAYS -> RÉGION -> DÉPARTEMENT -> VILLE -> LIEU) -->
+            <div class="mt-2.5 pt-2 border-t border-cyber-border/60">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 flex items-center gap-1">
+                        <i class="fa-solid fa-earth-europe text-cyan-400"></i> Hiérarchie Géographique Active :
+                    </span>
+                    <span id="active-location-breadcrumb" class="text-[11px] font-medium text-cyan-300 truncate max-w-[65%] text-right">
+                        France › Nouvelle-Aquitaine › Gironde (33) › Bordeaux › Place de la Bourse
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                    <!-- 1. Pays -->
+                    <select id="sel-country" onchange="onLocationChange('country')" class="bg-cyber-bg border border-cyber-border rounded-lg px-2 py-1.5 text-xs text-white focus:border-cyan-400 focus:outline-none truncate">
+                    </select>
+                    <!-- 2. Région -->
+                    <select id="sel-region" onchange="onLocationChange('region')" class="bg-cyber-bg border border-cyber-border rounded-lg px-2 py-1.5 text-xs text-white focus:border-cyan-400 focus:outline-none truncate">
+                    </select>
+                    <!-- 3. Département -->
+                    <select id="sel-department" onchange="onLocationChange('department')" class="bg-cyber-bg border border-cyber-border rounded-lg px-2 py-1.5 text-xs text-white focus:border-cyan-400 focus:outline-none truncate">
+                    </select>
+                    <!-- 4. Ville -->
+                    <select id="sel-city" onchange="onLocationChange('city')" class="bg-cyber-bg border border-cyber-border rounded-lg px-2 py-1.5 text-xs text-white focus:border-cyan-400 focus:outline-none truncate">
+                    </select>
+                    <!-- 5. Lieu précis -->
+                    <select id="sel-place" onchange="onLocationChange('place')" class="col-span-2 sm:col-span-1 bg-cyber-bg border border-cyan-500/40 rounded-lg px-2 py-1.5 text-xs text-cyan-300 font-medium focus:border-cyan-400 focus:outline-none truncate">
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- ==================== CONTENU DYNAMIQUE DES ONGLETS ==================== -->
+        <main class="flex-1 flex flex-col overflow-hidden pb-20">
+
+            <!-- ONGLET 1 : TCHAT MULTI-CATÉGORIES -->
+            <section id="tab-chat" class="flex-1 flex flex-col h-full">
+                <!-- Sélecteur des 5 Catégories de Tchat (incluant Famille protégé par code) -->
+                <div class="bg-cyber-card/70 border-b border-cyber-border px-3 py-2 flex items-center justify-between gap-1 overflow-x-auto">
+                    <div class="flex items-center gap-1.5 w-full">
+                        <button onclick="switchChatCategory('general')" id="cat-btn-general" class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 transition-all flex items-center justify-center gap-1.5 whitespace-nowrap">
+                            <i class="fa-solid fa-globe"></i> Général
+                        </button>
+                        <button onclick="switchChatCategory('public')" id="cat-btn-public" class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-semibold bg-cyber-elevated text-slate-300 hover:text-white transition-all flex items-center justify-center gap-1.5 whitespace-nowrap">
+                            <i class="fa-solid fa-hashtag"></i> Public
+                        </button>
+                        <button onclick="switchChatCategory('group')" id="cat-btn-group" class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-semibold bg-cyber-elevated text-slate-300 hover:text-white transition-all flex items-center justify-center gap-1.5 whitespace-nowrap">
+                            <i class="fa-solid fa-users"></i> Groupe
+                        </button>
+                        <button onclick="switchChatCategory('private')" id="cat-btn-private" class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-semibold bg-cyber-elevated text-slate-300 hover:text-white transition-all flex items-center justify-center gap-1.5 whitespace-nowrap">
+                            <i class="fa-solid fa-user-lock"></i> Privé
+                        </button>
+                        <button onclick="switchChatCategory('family')" id="cat-btn-family" class="flex-1 py-1.5 px-2.5 rounded-xl text-xs font-semibold bg-cyber-elevated text-amber-300 border border-amber-500/30 hover:text-white transition-all flex items-center justify-center gap-1.5 whitespace-nowrap">
+                            <i class="fa-solid fa-house-chimney-user"></i> Famille <i id="family-lock-badge" class="fa-solid fa-lock text-[10px] text-amber-400"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sous-barre contextuelle de catégorie (Infos salon / Création groupe / Pièces jointes privé / Verrouillage famille) -->
+                <div id="chat-subbar" class="px-3 py-2 bg-cyber-bg border-b border-cyber-border/60 flex items-center justify-between text-xs">
+                    <div id="chat-category-desc" class="text-slate-400 flex items-center gap-1.5 truncate">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+                        <span>Salon Général localisé • Pubs Apps uniquement autorisées ici</span>
+                    </div>
+                    <div id="chat-category-action" class="flex items-center gap-2 shrink-0"></div>
+                </div>
+
+                <!-- ÉCRAN DE PROTECTION PAR CODE PIN POUR LE CHAT FAMILLE -->
+                <div id="family-pin-gate" class="hidden flex-1 flex flex-col items-center justify-center p-4 sm:p-6 bg-cyber-bg/95 min-h-[380px]">
+                    <div class="w-full max-w-sm glass-panel border border-amber-500/40 rounded-3xl p-6 text-center shadow-2xl">
+                        <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 text-2xl mb-3">
+                            <i class="fa-solid fa-house-chimney-user"></i>
+                        </div>
+                        <h3 id="family-gate-title" class="text-base font-bold text-white">Espace Famille Protégé</h3>
+                        <p id="family-gate-subtitle" class="text-xs text-slate-400 mt-1 mb-4">Saisissez votre code secret familial à 4 chiffres pour déverrouiller le salon.</p>
+
+                        <!-- Champ nom du foyer (uniquement à la création du code) -->
+                        <div id="family-setup-name-box" class="hidden mb-3 text-left">
+                            <label class="block text-[11px] text-slate-400 mb-1">Nom de votre espace Famille</label>
+                            <input type="text" id="family-space-name-input" placeholder="Ex: Famille Dupont" maxlength="25"
+                                class="w-full bg-cyber-bg border border-cyber-border rounded-xl px-3 py-2 text-xs text-white focus:border-amber-400 focus:outline-none">
+                        </div>
+
+                        <!-- Indicateurs visuels des 4 chiffres PIN -->
+                        <div class="flex items-center justify-center gap-3 my-4" id="family-pin-dots">
+                            <span class="w-3.5 h-3.5 rounded-full border-2 border-amber-400/50 bg-cyber-bg transition-all"></span>
+                            <span class="w-3.5 h-3.5 rounded-full border-2 border-amber-400/50 bg-cyber-bg transition-all"></span>
+                            <span class="w-3.5 h-3.5 rounded-full border-2 border-amber-400/50 bg-cyber-bg transition-all"></span>
+                            <span class="w-3.5 h-3.5 rounded-full border-2 border-amber-400/50 bg-cyber-bg transition-all"></span>
+                        </div>
+
+                        <!-- Pavé numérique tactile -->
+                        <div class="grid grid-cols-3 gap-2 max-w-[230px] mx-auto mb-4">
+                            <button type="button" onclick="pressFamilyPinDigit('1')" class="py-2.5 rounded-xl bg-cyber-elevated hover:bg-slate-800 active:scale-95 text-white font-bold text-base border border-cyber-border">1</button>
+                            <button type="button" onclick="pressFamilyPinDigit('2')" class="py-2.5 rounded-xl bg-cyber-elevated hover:bg-slate-800 active:scale-95 text-white font-bold text-base border border-cyber-border">2</button>
+                            <button type="button" onclick="pressFamilyPinDigit('3')" class="py-2.5 rounded-xl bg-cyber-elevated hover:bg-slate-800 active:scale-95 text-white font-bold text-base border border-cyber-border">3</button>
+                            <button type="button" onclick="pressFamilyPinDigit('4')" class="py-2.5 rounded-xl bg-cyber-elevated hover:bg-slate-800 active:scale-95 text-white font-bold text-base border border-cyber-border">4</button>
+                            <button type="button" onclick="pressFamilyPinDigit('5')" class="py-2.5 rounded-xl bg-cyber-elevated hover:bg-slate-800 active:scale-95 text-white font-bold text-base border border-cyber-border">5</button>
+                            <button type="button" onclick="pressFamilyPinDigit('6')" class="py-2.5 rounded-xl bg-cyber-elevated hover:bg-slate-800 active:scale-95 text-white font-bold text-base border border-cyber-border">6</button>
+                            <button type="button" onclick="pressFamilyPinDigit('7')" class="py-2.5 rounded-xl bg-cyber-elevated hover:bg-slate-800 active:scale-95 text-white font-bold text-base border border-cyber-border">7</button>
+                            <button type="button" onclick="pressFamilyPinDigit('8')" class="py-2.5 rounded-xl bg-cyber-elevated hover:bg-slate-800 active:scale-95 text-white font-bold text-base border border-cyber-border">8</button>
+                            <button type="button" onclick="pressFamilyPinDigit('9')" class="py-2.5 rounded-xl bg-cyber-elevated hover:bg-slate-800 active:scale-95 text-white font-bold text-base border border-cyber-border">9</button>
+                            <button type="button" onclick="clearFamilyPinInput()" class="py-2.5 rounded-xl bg-cyber-card hover:bg-slate-800 text-slate-400 text-xs font-semibold border border-cyber-border">Effacer</button>
+                            <button type="button" onclick="pressFamilyPinDigit('0')" class="py-2.5 rounded-xl bg-cyber-elevated hover:bg-slate-800 active:scale-95 text-white font-bold text-base border border-cyber-border">0</button>
+                            <button type="button" onclick="backspaceFamilyPin()" class="py-2.5 rounded-xl bg-cyber-card hover:bg-slate-800 text-amber-400 text-sm border border-cyber-border"><i class="fa-solid fa-delete-left"></i></button>
+                        </div>
+
+                        <div id="family-pin-footer-actions" class="text-[11px] text-slate-500">
+                            <button type="button" onclick="resetFamilyPinSetup()" class="text-amber-400/80 hover:text-amber-300 underline">Définir / Réinitialiser le code secret</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flux des messages -->
+                <div id="chat-messages-container" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 min-h-[360px] max-h-[calc(100vh-310px)]">
+                    <!-- Les messages + éventuelle bannière App Sponsorisée (uniquement dans Général) sont injectés ici -->
+                </div>
+
+                <!-- Prévisualisation de pièce jointe (Uniquement en mode Privé ou Famille) -->
+                <div id="private-attachment-preview" class="hidden px-3 py-2 bg-cyber-elevated border-t border-cyan-500/30 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5 overflow-hidden">
+                        <div id="attachment-thumb" class="w-10 h-10 rounded-lg bg-cyber-bg flex items-center justify-center text-cyan-400 shrink-0 overflow-hidden border border-cyber-border">
+                            <i class="fa-solid fa-file"></i>
+                        </div>
+                        <div class="truncate">
+                            <div id="attachment-name" class="text-xs font-medium text-white truncate">fichier.jpg</div>
+                            <div class="text-[10px] text-emerald-400 font-mono">Chiffrement pièce jointe prêt</div>
+                        </div>
+                    </div>
+                    <button onclick="clearAttachment()" class="p-1.5 text-slate-400 hover:text-rose-400">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Zone de saisie de message -->
+                <form id="chat-input-form" onsubmit="sendChatMessage(event)" class="p-2.5 sm:p-3 glass-panel border-t border-cyber-border flex items-center gap-2">
+                    <!-- Bouton Joindre Photo/Vidéo (Actif dans le chat Privé et Famille) -->
+                    <div id="private-attach-wrapper" class="hidden">
+                        <input type="file" id="private-file-input" accept="image/*,video/*" class="hidden" onchange="handleFileSelect(event)">
+                        <button type="button" onclick="document.getElementById('private-file-input').click()" title="Joindre Photo ou Vidéo (Privé & Famille)"
+                            class="p-2.5 rounded-xl bg-purple-500/20 text-purple-300 border border-purple-500/40 hover:bg-purple-500/30 transition-all">
+                            <i class="fa-solid fa-paperclip"></i>
+                        </button>
+                    </div>
+
+                    <!-- Bouton Partager de l'argent via Stripe P2P -->
+                    <button type="button" onclick="openStripeP2PModal()" title="Partager de l'argent via Stripe"
+                        class="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/25 transition-all shrink-0">
+                        <i class="fa-solid fa-euro-sign"></i>
+                    </button>
+
+                    <input type="text" id="chat-input" placeholder="Écrire un message chiffré sur la blockchain..."
+                        class="flex-1 bg-cyber-bg border border-cyber-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400">
+
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition-all flex items-center gap-1.5 shrink-0">
+                        <span class="hidden sm:inline">Envoyer</span>
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </section>
+
+            <!-- ONGLET 2 : JOURNAL / NEWS LOCALES -->
+            <section id="tab-news" class="hidden flex-1 overflow-y-auto p-3 sm:p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-cyber-card p-4 rounded-2xl border border-cyber-border">
+                    <div>
+                        <h2 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-newspaper text-cyan-400"></i> Journal & News Locales
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Actualités citoyennes vérifiées pour : <span id="news-location-label" class="text-cyan-300 font-medium">Bordeaux — Place de la Bourse</span></p>
+                    </div>
+                    <button onclick="openModal('post-news-modal')" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs flex items-center justify-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-pen-to-square"></i> Publier une News
+                    </button>
+                </div>
+
+                <!-- Liste des articles de news -->
+                <div id="news-feed-container" class="space-y-3">
+                    <!-- Injecté dynamiquement -->
+                </div>
+            </section>
+
+            <!-- ONGLET 3 : ÉVÉNEMENTS & SORTIES -->
+            <section id="tab-events" class="hidden flex-1 overflow-y-auto p-3 sm:p-5 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-cyber-card p-4 rounded-2xl border border-cyber-border">
+                    <div>
+                        <h2 class="text-base font-bold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-star text-purple-400"></i> Événements & Lieux de RDV
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Sorties autour de : <span id="events-location-label" class="text-purple-300 font-medium">Bordeaux — Place de la Bourse</span></p>
+                    </div>
+                    <button onclick="openModal('post-event-modal')" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 shrink-0">
+                        <i class="fa-solid fa-plus"></i> Créer un Événement
+                    </button>
+                </div>
+
+                <!-- Filtres par catégorie d'événement -->
+                <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+                    <button onclick="filterEvents('all')" class="event-filter-btn active px-3 py-1.5 rounded-full text-xs font-semibold bg-purple-600 text-white whitespace-nowrap">Tous</button>
+                    <button onclick="filterEvents('Théâtre')" class="event-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-cyber-card text-slate-300 border border-cyber-border whitespace-nowrap">🎭 Théâtre</button>
+                    <button onclick="filterEvents('Concert')" class="event-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-cyber-card text-slate-300 border border-cyber-border whitespace-nowrap">🎵 Concert</button>
+                    <button onclick="filterEvents('Loisirs')" class="event-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-cyber-card text-slate-300 border border-cyber-border whitespace-nowrap">🎯 Loisirs</button>
+                    <button onclick="filterEvents('Jeux de société')" class="event-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-cyber-card text-slate-300 border border-cyber-border whitespace-nowrap">🎲 Jeux de société</button>
+                    <button onclick="filterEvents('Apéritif')" class="event-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-cyber-card text-slate-300 border border-cyber-border whitespace-nowrap">🥂 Apéritif</button>
+                    <button onclick="filterEvents('Lieux de RDV')" class="event-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-cyber-card text-slate-300 border border-cyber-border whitespace-nowrap">📍 Lieux de RDV</button>
+                </div>
+
+                <!-- Liste des événements -->
+                <div id="events-feed-container" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <!-- Injecté dynamiquement -->
+                </div>
+            </section>
+
+        </main>
+
+        <!-- BARRE DE NAVIGATION INFÉRIEURE (MOBILE-FIRST) + MENTION UCC 1-308 -->
+        <footer class="fixed bottom-0 left-0 right-0 z-30 max-w-5xl mx-auto glass-panel border-t border-cyber-border">
+            <nav class="grid grid-cols-3">
+                <button onclick="switchMainTab('chat')" id="nav-tab-chat" class="py-2.5 flex flex-col items-center justify-center gap-1 text-cyan-400 border-t-2 border-cyan-400">
+                    <i class="fa-solid fa-comments text-base"></i>
+                    <span class="text-[11px] font-semibold">Tchat</span>
+                </button>
+                <button onclick="switchMainTab('news')" id="nav-tab-news" class="py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white border-t-2 border-transparent">
+                    <i class="fa-solid fa-newspaper text-base"></i>
+                    <span class="text-[11px] font-semibold">Journal News</span>
+                </button>
+                <button onclick="switchMainTab('events')" id="nav-tab-events" class="py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white border-t-2 border-transparent">
+                    <i class="fa-solid fa-calendar-days text-base"></i>
+                    <span class="text-[11px] font-semibold">Événements</span>
+                </button>
+            </nav>
+            <div class="bg-cyber-bg/90 py-1 px-3 text-center border-t border-cyber-border/40 flex items-center justify-between text-[10px] text-slate-500 font-mono">
+                <span>noulapp0 PWA • E2E</span>
+                <span class="text-slate-400">Tous droits protégés — UCC 1-308</span>
+                <button onclick="openModal('rules-modal')" class="text-cyan-500 hover:underline">Règles X</button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ==================== MODALES INTERACTIVES ==================== -->
+
+    <!-- 1. MODALE DON STRIPE -->
+    <div id="stripe-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cyber-card border border-indigo-500/40 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+            <button onclick="closeModal('stripe-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="flex items-center gap-2.5 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white text-xl font-bold">
+                    <i class="fa-brands fa-stripe-s"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white">Soutenir noulapp0</h3>
+                    <p class="text-xs text-slate-400">Paiement 100% sécurisé via Stripe</p>
+                </div>
+            </div>
+
+            <div class="bg-cyber-bg/80 border border-cyber-border rounded-xl p-3 mb-4 text-xs text-slate-300">
+                <i class="fa-solid fa-circle-info text-cyan-400 mr-1"></i>
+                <strong>Modèle éthique :</strong> Aucune pub intrusive dans vos salons Privés, Groupes ou Publics. Seules les applications tierces sont sponsorisées dans le chat Général. Vos dons financent les nœuds blockchain.
+            </div>
+
+            <!-- Choix du montant -->
+            <label class="block text-xs font-semibold text-slate-400 mb-2">Choisissez un montant (€)</label>
+            <div class="grid grid-cols-4 gap-2 mb-3">
+                <button type="button" onclick="selectDonationAmount(2)" class="donation-amt-btn py-2 rounded-xl border border-cyber-border bg-cyber-bg text-sm font-bold text-white hover:border-indigo-500">2 €</button>
+                <button type="button" onclick="selectDonationAmount(5)" class="donation-amt-btn py-2 rounded-xl border-2 border-indigo-500 bg-indigo-500/20 text-sm font-bold text-white">5 €</button>
+                <button type="button" onclick="selectDonationAmount(10)" class="donation-amt-btn py-2 rounded-xl border border-cyber-border bg-cyber-bg text-sm font-bold text-white hover:border-indigo-500">10 €</button>
+                <button type="button" onclick="selectDonationAmount(25)" class="donation-amt-btn py-2 rounded-xl border border-cyber-border bg-cyber-bg text-sm font-bold text-white hover:border-indigo-500">25 €</button>
+            </div>
+
+            <div class="mb-4">
+                <input type="number" id="custom-donation-input" value="5" min="1" placeholder="Montant libre (€)"
+                    class="w-full bg-cyber-bg border border-cyber-border rounded-xl px-3.5 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none">
+            </div>
+
+            <!-- Méthodes de paiement simulées Stripe -->
+            <div class="space-y-2.5 mb-5">
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="processStripePayment('Apple Pay')" class="py-2.5 rounded-xl bg-white text-black font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-slate-200">
+                        <i class="fa-brands fa-apple text-base"></i> Pay
+                    </button>
+                    <button type="button" onclick="processStripePayment('Google Pay')" class="py-2.5 rounded-xl bg-slate-800 text-white border border-slate-600 font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-slate-700">
+                        <i class="fa-brands fa-google text-sm"></i> Pay
+                    </button>
+                </div>
+
+                <div class="border border-cyber-border rounded-xl p-3 bg-cyber-bg space-y-2">
+                    <div class="text-[11px] text-slate-400 flex justify-between">
+                        <span>Carte Bancaire (Stripe Checkout)</span>
+                        <span class="space-x-1"><i class="fa-brands fa-cc-visa"></i> <i class="fa-brands fa-cc-mastercard"></i></span>
+                    </div>
+                    <input type="text" placeholder="4242 •••• •••• 4242" class="w-full bg-cyber-card border border-cyber-border rounded-lg px-3 py-1.5 text-xs font-mono text-white">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" placeholder="MM/AA" class="bg-cyber-card border border-cyber-border rounded-lg px-3 py-1.5 text-xs font-mono text-white">
+                        <input type="text" placeholder="CVC" class="bg-cyber-card border border-cyber-border rounded-lg px-3 py-1.5 text-xs font-mono text-white">
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" onclick="processStripePayment('Carte Bancaire')" class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+                <i class="fa-solid fa-lock"></i> Confirmer le don via Stripe
+            </button>
+        </div>
+    </div>
+
+    <!-- 1B. MODALE PARTAGE D'ARGENT ENTRE UTILISATEURS VIA STRIPE (P2P) -->
+    <div id="stripe-p2p-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cyber-card border border-emerald-500/40 rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+            <button onclick="closeModal('stripe-p2p-modal')" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+
+            <div class="flex items-center gap-2.5 mb-4">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-600 flex items-center justify-center text-white text-lg font-bold">
+                    <i class="fa-solid fa-money-bill-transfer"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white">Partager de l'argent (Stripe)</h3>
+                    <p class="text-xs text-slate-400">Transfert instantané P2P chiffré & signé</p>
+                </div>
+            </div>
+
+            <form onsubmit="processStripeP2PTransfer(event)" class="space-y-3.5 text-xs">
+                <div>
+                    <label class="block text-slate-400 mb-1">Destinataire (Pseudo, Proche ou Adresse 0x...)</label>
+                    <div class="flex gap-1.5 mb-1.5 overflow-x-auto pb-1" id="p2p-quick-recipients">
+                        <!-- Suggestions dynamiques selon le salon -->
+                    </div>
+                    <input type="text" id="p2p-recipient-input" required placeholder="Ex: @Camille_Secure, Maman ou 0x88B2...1E7F"
+                        class="w-full bg-cyber-bg border border-cyber-border rounded-xl px-3.5 py-2 text-sm text-white focus:border-emerald-400 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-slate-400 mb-1.5">Montant à partager (€)</label>
+                    <div class="grid grid-cols-4 gap-2 mb-2">
+                        <button type="button" onclick="selectP2PAmount(5)" class="p2p-amt-btn py-2 rounded-xl border border-cyber-border bg-cyber-bg text-sm font-bold text-white hover:border-emerald-400">5 €</button>
+                        <button type="button" onclick="selectP2PAmount(10)" class="p2p-amt-btn py-2 rounded-xl border-2 border-emerald-500 bg-emerald-500/20 text-sm font-bold text-white">10 €</button>
+                        <button type="button" onclick="selectP2PAmount(20)" class="p2p-amt-btn py-2 rounded-xl border border-cyber-border bg-cyber-bg text-sm font-bold text-white hover:border-emerald-400">20 €</button>
+                        <button type="button" onclick="selectP2PAmount(50)" class="p2p-amt-btn py-2 rounded-xl border border-cyber-border bg-cyber-bg text-sm font-bold text-white hover:border-emerald-400">50 €</button>
+                    </div>
+                    <input type="number" id="p2p-amount-input" value="10" min="1" step="0.5" required placeholder="Montant personnalisé (€)"
+                        class="w-full bg-cyber-bg border border-cyber-border rounded-xl px-3.5 py-2 text-sm text-white focus:border-emerald-400 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-slate-400 mb-1">Motif / Note (optionnel)</label>
+                    <input type="text" id="p2p-note-input" placeholder="Ex: Partage apéritif, cadeau, remboursement..."
+                        class="w-full bg-cyber-bg border border-cyber-border rounded-xl px-3.5 py-2 text-xs text-white focus:border-emerald-400 focus:outline-none">
+                </div>
+
+                <div class="p-3 rounded-xl bg-cyber-bg border border-cyber-border flex items-center justify-between text-[11px]">
+                    <span class="text-slate-400"><i class="fa-brands fa-stripe text-indigo-400 text-sm mr-1"></i> Stripe Connect Express</span>
+                    <span class="font-mono text-emerald-400">Frais 0,00 € • Signature E2E</span>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-indigo-600 hover:opacity-95 text-white font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-paper-plane"></i> Envoyer via Stripe maintenant
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 2. MODALE RÈGLES COMMUNAUTAIRES (STYLE X.COM) & UCC 1-308 -->
+    <div id="rules-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cyber-card border border-cyber-border rounded-3xl max-w-lg w-full p-6 shadow-2xl max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-cyber-border">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-scale-balanced text-cyan-400"></i> Règles Communautaires (Style X.com)
+                </h3>
+                <button onclick="closeModal('rules-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div class="overflow-y-auto py-4 space-y-3 text-xs text-slate-300 leading-relaxed">
+                <p class="text-slate-400">L'écosystème <strong>noulapp0</strong> défend la liberté d'expression tout en appliquant les standards de sécurité communautaire inspirés de <strong>X.com</strong> :</p>
+                
+                <div class="p-3 rounded-xl bg-cyber-bg border border-cyber-border">
+                    <div class="font-bold text-white mb-1">1. Liberté d'expression & Responsabilité</div>
+                    <p>Chaque utilisateur (en Mode Pseudo ou Mode Fantôme) peut débattre librement des actualités locales et internationales dans le respect de la loi.</p>
+                </div>
+
+                <div class="p-3 rounded-xl bg-cyber-bg border border-cyber-border">
+                    <div class="font-bold text-white mb-1">2. Tolérance zéro : Contenus illicites & Exploitation</div>
+                    <p>Tout contenu illégal, incitation à la violence, terrorisme ou atteinte aux mineurs entraîne une révocation immédiate de la signature cryptographique.</p>
+                </div>
+
+                <div class="p-3 rounded-xl bg-cyber-bg border border-cyber-border">
+                    <div class="font-bold text-white mb-1">3. Lutte contre le harcèlement & le Doxxing</div>
+                    <p>Il est interdit de publier des informations privées d'autrui sans consentement ou de mener des campagnes de harcèlement ciblé.</p>
+                </div>
+
+                <div class="p-3 rounded-xl bg-cyber-bg border border-cyber-border">
+                    <div class="font-bold text-white mb-1">4. Authenticité & Anti-Spam</div>
+                    <p>La manipulation artificielle des flux locaux, l'usurpation d'identité trompeuse et le spam commercial non autorisé sont prohibés. Les publicités sont strictement limitées aux <strong>applications mobiles</strong> et uniquement dans le salon <strong>Général</strong>.</p>
+                </div>
+
+                <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-mono text-[11px]">
+                    <strong>Protection Juridique :</strong> Tous droits protégés — UCC 1-308 (Without Prejudice). Souveraineté numérique et chiffrement de bout en bout garantis.
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-cyber-border flex justify-end">
+                <button onclick="closeModal('rules-modal')" class="px-5 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold text-xs">Compris</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. MODALE PROFIL / CHANGEMENT IDENTITÉ & EMPREINTE -->
+    <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cyber-card border border-cyber-border rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-cyber-border">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-fingerprint text-cyan-400"></i> Identité Blockchain & Biométrie
+                </h3>
+                <button onclick="closeModal('profile-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="py-4 space-y-4 text-xs">
+                <div class="p-3.5 rounded-2xl bg-cyber-bg border border-cyan-500/30 space-y-1.5">
+                    <div class="text-slate-400">Statut actuel :</div>
+                    <div id="modal-profile-identity" class="text-sm font-bold text-white">Mode Fantôme</div>
+                    <div class="text-slate-400 pt-1">Clé Publique / Empreinte Blockchain :</div>
+                    <div id="modal-profile-hash" class="font-mono text-emerald-400 break-all bg-black/40 p-2 rounded-lg">0x7F9A88C1...3B2E</div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="switchProfileIdentity('ghost')" class="p-3 rounded-xl bg-cyber-elevated hover:bg-slate-800 border border-cyan-500/40 text-left">
+                        <div class="font-bold text-cyan-400"><i class="fa-solid fa-user-secret mr-1"></i> Basculer Fantôme</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Régénérer une clé anonyme</div>
+                    </button>
+                    <button onclick="switchProfileIdentity('pseudo')" class="p-3 rounded-xl bg-cyber-elevated hover:bg-slate-800 border border-purple-500/40 text-left">
+                        <div class="font-bold text-purple-400"><i class="fa-solid fa-id-badge mr-1"></i> Définir Pseudo</div>
+                        <div class="text-[10px] text-slate-400 mt-0.5">Utiliser un nom personnalisé</div>
+                    </button>
+                </div>
+
+                <div id="modal-pseudo-box" class="hidden space-y-2">
+                    <input type="text" id="modal-pseudo-input" placeholder="Nouveau pseudonyme..." class="w-full bg-cyber-bg border border-cyber-border rounded-xl px-3 py-2 text-white">
+                    <button onclick="saveNewPseudo()" class="w-full py-2 rounded-xl bg-purple-600 text-white font-bold">Valider le pseudo</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. MODALE PUBLIER UNE NEWS -->
+    <div id="post-news-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cyber-card border border-cyber-border rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-cyber-border">
+                <h3 class="text-base font-bold text-white">Publier dans le Journal Local</h3>
+                <button onclick="closeModal('post-news-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="submitNewsPost(event)" class="py-4 space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-400 mb-1">Zone de publication</label>
+                    <div id="modal-news-loc" class="px-3 py-2 rounded-xl bg-cyber-bg border border-cyber-border text-cyan-400 font-medium"></div>
+                </div>
+                <div>
+                    <label class="block text-slate-400 mb-1">Titre de l'article / info</label>
+                    <input type="text" id="news-title-input" required placeholder="Ex: Nouvelle piste cyclable inaugurée..." class="w-full bg-cyber-bg border border-cyber-border rounded-xl px-3 py-2 text-white">
+                </div>
+                <div>
+                    <label class="block text-slate-400 mb-1">Contenu de l'actualité</label>
+                    <textarea id="news-content-input" required rows="4" placeholder="Partagez une information locale vérifiée..." class="w-full bg-cyber-bg border border-cyber-border rounded-xl px-3 py-2 text-white"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-cyan-500 text-slate-950 font-bold text-sm">Diffuser sur le réseau local</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 5. MODALE CRÉER UN ÉVÉNEMENT -->
+    <div id="post-event-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cyber-card border border-cyber-border rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-cyber-border">
+                <h3 class="text-base font-bold text-white">Créer un Événement / RDV</h3>
+                <button onclick="closeModal('post-event-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="submitEventPost(event)" class="py-4 space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-400 mb-1">Catégorie</label>
+                    <select id="event-cat-input" class="w-full bg-cyber-bg border border-cyber-border rounded-xl px-3 py-2 text-white">
+                        <option value="Théâtre">🎭 Théâtre</option>
+                        <option value="Concert">🎵 Concert</option>
+                        <option value="Loisirs">🎯 Loisirs</option>
+                        <option value="Jeux de société">🎲 Jeux de société</option>
+                        <option value="Apéritif">🥂 Apéritif</option>
+                        <option value="Lieux de RDV">📍 Lieux de RDV</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-slate-400 mb-1">Titre de l'événement</label>
+                    <input type="text" id="event-title-input" required placeholder="Ex: Soirée Jeux de société & Apéro" class="w-full bg-cyber-bg border border-cyber-border rounded-xl px-3 py-2 text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-slate-400 mb-1">Date & Heure</label>
+                        <input type="text" id="event-date-input" required placeholder="Samedi 19h30" class="w-full bg-cyber-bg border border-cyber-border rounded-xl px-3 py-2 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Point de rencontre</label>
+                        <input type="text" id="event-spot-input" required placeholder="Devant la fontaine" class="w-full bg-cyber-bg border border-cyber-border rounded-xl px-3 py-2 text-white">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-purple-600 text-white font-bold text-sm">Publier l'événement</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 6. MODALE CRÉATION DE GROUPE -->
+    <div id="create-group-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-cyber-card border border-cyber-border rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+            <h3 class="text-base font-bold text-white mb-3">Nouveau Salon de Groupe</h3>
+            <form onsubmit="createNewGroup(event)" class="space-y-3 text-xs">
+                <input type="text" id="new-group-name" required placeholder="Nom du groupe (ex: Rando Gironde)" class="w-full bg-cyber-bg border border-cyber-border rounded-xl px-3 py-2 text-white">
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('create-group-modal')" class="px-3 py-2 rounded-xl bg-cyber-elevated text-slate-300">Annuler</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-cyan-500 text-slate-950 font-bold">Créer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION (Remplace alert()) -->
+    <div id="toast-container" class="fixed top-16 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+    <!-- ==================== LOGIQUE JAVASCRIPT & PWA MANIFEST ==================== -->
+    <script>
+        // 1. GÉNÉRATION DYNAMIQUE DU MANIFESTE PWA POUR INSTALLATION MOBILE
+        (function initPWAManifest() {
+            const manifest = {
+                name: "noulapp0 — Tchat International Blockchain",
+                short_name: "noulapp0",
+                start_url: ".",
+                display: "standalone",
+                background_color: "#070b14",
+                theme_color: "#00f0ff",
+                description: "Messagerie internationale chiffrée par blockchain et géolocalisée.",
+                icons: [
+                    {
+                        src: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23070b14'/><path d='M32 8L52 19V45L32 56L12 45V19L32 8Z' stroke='%2300f0ff' stroke-width='4' fill='none'/><circle cx='32' cy='32' r='9' stroke='%2310b981' stroke-width='4' fill='none'/></svg>",
+                        sizes: "192x192",
+                        type: "image/svg+xml"
+                    }
+                ]
+            };
+            const stringManifest = JSON.stringify(manifest);
+            const blob = new Blob([stringManifest], {type: 'application/json'});
+            const manifestURL = URL.createObjectURL(blob);
+            const link = document.createElement('link');
+            link.rel = 'manifest';
+            link.href = manifestURL;
+            document.head.appendChild(link);
+        })();
+
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+        });
+
+        function installPWA() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt = null;
+            } else {
+                showToast("Pour installer noulapp0 : utilisez 'Ajouter à l'écran d'accueil' dans le menu de votre navigateur mobile.", "info");
+            }
+        }
+
+        // 2. BASE DE DONNÉES HIÉRARCHIQUE INTERNATIONALE (PAYS -> RÉGION -> DÉPARTEMENT -> VILLE -> LIEU)
+        const GEO_HIERARCHY = {
+            "France": {
+                "Nouvelle-Aquitaine": {
+                    "Gironde (33)": {
+                        "Bordeaux": ["Place de la Bourse", "Quais des Chartrons", "Place de la Victoire", "Darwin Écosystème"],
+                        "Mérignac": ["Centre-ville", "Parc de Bourran", "Aéroport Zone"],
+                        "Arcachon": ["Jetée Thiers", "Dune du Pilat"]
+                    },
+                    "Pyrénées-Atlantiques (64)": {
+                        "Biarritz": ["Grande Plage", "Rocher de la Vierge"],
+                        "Pau": ["Boulevard des Pyrénées", "Château de Pau"]
+                    }
+                },
+                "Île-de-France": {
+                    "Paris (75)": {
+                        "Paris": ["Châtelet - Les Halles", "Tour Eiffel / Champ-de-Mars", "Montmartre", "Le Marais"],
+                    },
+                    "Hauts-de-Seine (92)": {
+                        "La Défense": ["Grande Arche", "Esplanade"],
+                        "Boulogne-Billancourt": ["Île Seguin", "Parc de Saint-Cloud"]
+                    }
+                },
+                "Auvergne-Rhône-Alpes": {
+                    "Rhône (69)": {
+                        "Lyon": ["Place Bellecour", "Vieux Lyon", "Parc de la Tête d'Or"]
+                    }
+                }
+            },
+            "Canada": {
+                "Québec": {
+                    "Montréal (06)": {
+                        "Montréal": ["Vieux-Port", "Mont-Royal", "Plateau-Mont-Royal"],
+                        "Laval": ["Carrefour Laval", "Centropolis"]
+                    },
+                    "Capitale-Nationale (03)": {
+                        "Québec": ["Château Frontenac", "Plaines d'Abraham"]
+                    }
+                }
+            },
+            "Belgique": {
+                "Bruxelles-Capitale": {
+                    "Bruxelles (1000)": {
+                        "Bruxelles": ["Grand-Place", "Atomium", "Quartier Européen"]
+                    }
+                },
+                "Wallonie": {
+                    "Liège (4000)": {
+                        "Liège": ["Place Saint-Lambert", "Gare des Guillemins"]
+                    }
+                }
+            },
+            "Suisse": {
+                "Romandie": {
+                    "Genève (GE)": {
+                        "Genève": ["Jet d'Eau", "Vieille-Ville", "Plainpalais"]
+                    },
+                    "Vaud (VD)": {
+                        "Lausanne": ["Ouchy Bord du Lac", "Place de la Palud"]
+                    }
+                }
+            },
+            "Japon": {
+                "Kantō": {
+                    "Tokyo (13)": {
+                        "Tokyo": ["Shibuya Crossing", "Shinjuku", "Akihabara"]
+                    }
+                }
+            }
+        };
+
+        // 3. ÉTAT GLOBAL DE L'APPLICATION
+        let appState = {
+            identityMode: 'ghost', // 'ghost' ou 'pseudo'
+            pseudo: '',
+            ghostId: 'Fantôme #' + Math.floor(1000 + Math.random() * 9000),
+            blockchainHash: '',
+            biometricVerified: false,
+            location: {
+                country: 'France',
+                region: 'Nouvelle-Aquitaine',
+                department: 'Gironde (33)',
+                city: 'Bordeaux',
+                place: 'Place de la Bourse'
+            },
+            activeMainTab: 'chat',
+            activeChatCategory: 'general', // 'general', 'public', 'group', 'private', 'family'
+            activeGroup: 'Explorateurs Locaux',
+            groups: ['Explorateurs Locaux', 'Entraide & Bons Plans', 'Tech & Crypto'],
+            familySecurity: {
+                pin: localStorage.getItem('noulapp0_family_pin') || '',
+                spaceName: localStorage.getItem('noulapp0_family_name') || 'Mon Foyer',
+                unlocked: false,
+                currentInput: '',
+                isSettingUp: false
+            },
+            pendingAttachment: null,
+            messages: [
+                {
+                    id: 1, category: 'general', locationKey: 'Bordeaux|Place de la Bourse',
+                    sender: 'Fantôme #4912', hash: '0x3A1F...9C04', time: '22:41',
+                    text: 'Bonsoir à tous sur les quais près de la Place de la Bourse ! Super ambiance ce soir.', isSelf: false
+                },
+                {
+                    id: 2, category: 'general', locationKey: 'Bordeaux|Place de la Bourse',
+                    sender: '@Léa_Bdx', hash: '0x88B2...1E7F', time: '22:45',
+                    text: 'Quelqu’un sait jusqu’à quelle heure fonctionne le tram C ce soir ?', isSelf: false
+                },
+                {
+                    id: 3, category: 'public', locationKey: 'Bordeaux|Place de la Bourse',
+                    sender: '@Marc33', hash: '0x54D0...7A11', time: '21:15',
+                    text: 'Salon Public ouvert : partageons nos meilleures adresses culturelles du quartier !', isSelf: false
+                },
+                {
+                    id: 4, category: 'group', groupName: 'Explorateurs Locaux', locationKey: 'Bordeaux|Place de la Bourse',
+                    sender: 'Fantôme #7701', hash: '0x91C3...4F20', time: '20:30',
+                    text: 'Bienvenue dans le groupe privé Explorateurs Locaux. Sortie photo prévue demain matin.', isSelf: false
+                },
+                {
+                    id: 5, category: 'private', locationKey: 'Bordeaux|Place de la Bourse',
+                    sender: '@Camille_Secure', hash: '0x12E9...8B3C', time: '22:50',
+                    text: 'Salut ! Ce canal privé est chiffré de bout en bout. Tu peux m’envoyer des photos, vidéos ou un transfert Stripe ici.', isSelf: false
+                },
+                {
+                    id: 6, category: 'family', locationKey: 'GLOBAL_FAMILY',
+                    sender: '@Maman', hash: '0xFAM1...90A2', time: '19:20',
+                    text: 'Coucou tout le monde ❤️ Bienvenue dans notre espace Famille protégé par code secret !', isSelf: false
+                },
+                {
+                    id: 7, category: 'family', locationKey: 'GLOBAL_FAMILY',
+                    sender: '@Lucas_Frère', hash: '0xFAM2...44C1', time: '20:05',
+                    text: 'Super pratique ce salon protégé, on peut s’envoyer les photos du week-end et partager les frais directement via Stripe.', isSelf: false
+                }
+            ],
+            news: [
+                {
+                    id: 101, city: 'Bordeaux', place: 'Place de la Bourse',
+                    title: 'Illumination spéciale du Miroir d’Eau ce week-end',
+                    content: 'Un dispositif lumineux basse consommation mettra en valeur les façades historiques dès 21h00.',
+                    author: '@InfoGironde', hash: '0x4F2A...91B0', time: 'Il y a 1h'
+                },
+                {
+                    id: 102, city: 'Bordeaux', place: 'Place de la Bourse',
+                    title: 'Nouveau point d’accès Wi-Fi citoyen sécurisé sur les quais',
+                    content: 'La municipalité étend la couverture gratuite le long de la Garonne pour faciliter la mobilité.',
+                    author: 'Fantôme #2048', hash: '0x77C1...09E3', time: 'Il y a 3h'
+                }
+            ],
+            events: [
+                {
+                    id: 201, category: 'Apéritif', city: 'Bordeaux', place: 'Place de la Bourse',
+                    title: 'Apéritif International & Échanges Linguistiques',
+                    date: 'Demain • 19h00', spot: 'Terrasse face au Miroir d’Eau',
+                    participants: 14, joined: false
+                },
+                {
+                    id: 202, category: 'Jeux de société', city: 'Bordeaux', place: 'Place de la Bourse',
+                    title: 'Tournoi Échecs, Catan & Loups-Garous',
+                    date: 'Dimanche • 15h30', spot: 'Café Ludique Saint-Pierre',
+                    participants: 9, joined: false
+                },
+                {
+                    id: 203, category: 'Concert', city: 'Bordeaux', place: 'Place de la Bourse',
+                    title: 'Session Jazz Acoustique en plein air',
+                    date: 'Vendredi • 20h30', spot: 'Esplanade des Quinconces',
+                    participants: 27, joined: false
+                },
+                {
+                    id: 204, category: 'Théâtre', city: 'Bordeaux', place: 'Place de la Bourse',
+                    title: 'Pièce d’improvisation interactive "Sans Filtre"',
+                    date: 'Samedi • 21h00', spot: 'Petit Théâtre du Centre',
+                    participants: 18, joined: false
+                }
+            ],
+            eventFilter: 'all'
+        };
+
+        // 4. FONCTIONS D'ONBOARDING & BIOMÉTRIE
+        function generateBlockchainHash() {
+            const chars = '0123456789ABCDEF';
+            let h1 = '0x';
+            let h2 = '';
+            for (let i = 0; i < 4; i++) h1 += chars[Math.floor(Math.random() * 16)];
+            for (let i = 0; i < 4; i++) h2 += chars[Math.floor(Math.random() * 16)];
+            return `${h1}...${h2}`;
+        }
+
+        function selectIdentityMode(mode) {
+            appState.identityMode = mode;
+            const ghostBtn = document.getElementById('mode-ghost-btn');
+            const pseudoBtn = document.getElementById('mode-pseudo-btn');
+            const pseudoContainer = document.getElementById('pseudo-input-container');
+
+            if (mode === 'ghost') {
+                ghostBtn.className = 'p-3.5 rounded-2xl border-2 border-cyan-400 bg-cyan-500/10 text-left transition-all';
+                pseudoBtn.className = 'p-3.5 rounded-2xl border border-cyber-border bg-cyber-card hover:border-slate-600 text-left transition-all';
+                pseudoContainer.classList.add('hidden');
+            } else {
+                pseudoBtn.className = 'p-3.5 rounded-2xl border-2 border-purple-400 bg-purple-500/10 text-left transition-all';
+                ghostBtn.className = 'p-3.5 rounded-2xl border border-cyber-border bg-cyber-card hover:border-slate-600 text-left transition-all';
+                pseudoContainer.classList.remove('hidden');
+            }
+        }
+
+        function triggerBiometricScan() {
+            const btn = document.getElementById('fingerprint-btn');
+        // 6. GESTION DU TCHAT & CATÉGORIES (GÉNÉRAL, PUBLIC, GROUPE, PRIVÉ, FAMILLE)
+        function switchChatCategory(cat) {
+            appState.activeChatCategory = cat;
+            const categories = ['general', 'public', 'group', 'private', 'family'];
+            categories.forEach(c => {
+                const btn = document.getElementById(`cat-btn-${c}`);
+                if (c === cat) {
+                    if (c === 'family') {
+                        btn.className = 'flex-1 py-1.5 px-2.5 rounded-xl text-xs font-semibold bg-amber-500 text-slate-950 transition-all flex items-center justify-center gap-1.5 whitespace-nowrap shadow-md';
+                    } else {
+                        btn.className = 'flex-1 py-1.5 px-2.5 rounded-xl text-xs font-semibold bg-cyan-500 text-slate-950 transition-all flex items-center justify-center gap-1.5 whitespace-nowrap shadow-md';
+                    }
+                } else {
+                    if (c === 'family') {
+                        btn.className = 'flex-1 py-1.5 px-2.5 rounded-xl text-xs font-semibold bg-cyber-elevated text-amber-300 border border-amber-500/30 hover:text-white transition-all flex items-center justify-center gap-1.5 whitespace-nowrap';
+                    } else {
+                        btn.className = 'flex-1 py-1.5 px-2.5 rounded-xl text-xs font-semibold bg-cyber-elevated text-slate-300 hover:text-white transition-all flex items-center justify-center gap-1.5 whitespace-nowrap';
+                    }
+                }
+            });
+
+            // Gestion de la barre contextuelle, du verrouillage Famille et des pièces jointes
+            const descEl = document.getElementById('chat-category-desc');
+            const actionEl = document.getElementById('chat-category-action');
+            const attachWrapper = document.getElementById('private-attach-wrapper');
+            const pinGate = document.getElementById('family-pin-gate');
+            const msgContainer = document.getElementById('chat-messages-container');
+            const inputForm = document.getElementById('chat-input-form');
+
+            attachWrapper.classList.add('hidden');
+            pinGate.classList.add('hidden');
+            msgContainer.classList.remove('hidden');
+            inputForm.classList.remove('hidden');
+            clearAttachment();
+
+            if (cat === 'general') {
+                descEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span><span>Salon Général • Pubs d'applications mobiles uniquement</span>`;
+                actionEl.innerHTML = `<span class="text-[10px] font-mono text-slate-500">E2E Ouvert</span>`;
+            } else if (cat === 'public') {
+                descEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400 shrink-0"></span><span>Salons Publics Thématiques (Zéro publicité)</span>`;
+                actionEl.innerHTML = `<span class="text-[10px] font-mono text-cyan-400">#Local</span>`;
+            } else if (cat === 'group') {
+                descEl.innerHTML = `
+                    <select onchange="changeActiveGroup(this.value)" class="bg-cyber-card border border-cyber-border rounded-lg px-2 py-0.5 text-xs text-white">
+                        ${appState.groups.map(g => `<option value="${g}" ${g === appState.activeGroup ? 'selected' : ''}>Groupe : ${g}</option>`).join('')}
+                    </select>
+                `;
+                actionEl.innerHTML = `<button onclick="openModal('create-group-modal')" class="text-xs text-cyan-400 hover:underline font-semibold">+ Groupe</button>`;
+            } else if (cat === 'private') {
+                descEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-purple-400 shrink-0"></span><span>Messagerie Privée Chiffrée • Photos, Vidéos & Stripe P2P</span>`;
+                actionEl.innerHTML = `<span class="text-[10px] font-mono text-purple-400"><i class="fa-solid fa-paperclip"></i> Médias actifs</span>`;
+                attachWrapper.classList.remove('hidden');
+            } else if (cat === 'family') {
+                descEl.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span><span>Espace Famille (${escapeHTML(appState.familySecurity.spaceName)}) • Protégé par Code PIN</span>`;
+                if (!appState.familySecurity.unlocked) {
+                    actionEl.innerHTML = `<span class="text-[10px] font-mono text-amber-400"><i class="fa-solid fa-lock"></i> Verrouillé</span>`;
+                    msgContainer.classList.add('hidden');
+                    inputForm.classList.add('hidden');
+                    openFamilyPinGate();
+                    return;
+                } else {
+                    actionEl.innerHTML = `<button onclick="lockFamilyChat()" class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-semibold hover:bg-amber-500/30"><i class="fa-solid fa-lock mr-1"></i>Verrouiller</button>`;
+                    attachWrapper.classList.remove('hidden');
+                }
+            }
+
+            renderChat();
+        }
+
+        // LOGIQUE DE SÉCURITÉ DU CHAT FAMILLE (CODE SECRET PIN)
+        function openFamilyPinGate() {
+            const gate = document.getElementById('family-pin-gate');
+            const title = document.getElementById('family-gate-title');
+            const subtitle = document.getElementById('family-gate-subtitle');
+            const setupBox = document.getElementById('family-setup-name-box');
+            const footerActions = document.getElementById('family-pin-footer-actions');
+
+            appState.familySecurity.currentInput = '';
+            updateFamilyPinDots();
+            gate.classList.remove('hidden');
+
+            if (!appState.familySecurity.pin) {
+                appState.familySecurity.isSettingUp = true;
+                title.textContent = "Créer votre Code Secret Famille";
+                subtitle.textContent = "Choisissez un code PIN à 4 chiffres pour protéger l'accès aux discussions familiales.";
+                setupBox.classList.remove('hidden');
+                footerActions.classList.add('hidden');
+            } else {
+                appState.familySecurity.isSettingUp = false;
+                title.textContent = `Espace ${appState.familySecurity.spaceName}`;
+                subtitle.textContent = "Saisissez votre code PIN à 4 chiffres pour accéder au salon Famille.";
+                setupBox.classList.add('hidden');
+                footerActions.classList.remove('hidden');
+            }
+        }
+
+        function pressFamilyPinDigit(digit) {
+            if (appState.familySecurity.currentInput.length >= 4) return;
+            appState.familySecurity.currentInput += digit;
+            updateFamilyPinDots();
+
+            if (appState.familySecurity.currentInput.length === 4) {
+                setTimeout(() => verifyOrSaveFamilyPin(), 150);
+            }
+        }
+
+        function backspaceFamilyPin() {
+            appState.familySecurity.currentInput = appState.familySecurity.currentInput.slice(0, -1);
+            updateFamilyPinDots();
+        }
+
+        function clearFamilyPinInput() {
+            appState.familySecurity.currentInput = '';
+            updateFamilyPinDots();
+        }
+
+        function updateFamilyPinDots() {
+            const dots = document.getElementById('family-pin-dots').children;
+            const len = appState.familySecurity.currentInput.length;
+            for (let i = 0; i < 4; i++) {
+                if (i < len) {
+                    dots[i].className = 'w-3.5 h-3.5 rounded-full border-2 border-amber-400 bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)] transition-all';
+                } else {
+                    dots[i].className = 'w-3.5 h-3.5 rounded-full border-2 border-amber-400/50 bg-cyber-bg transition-all';
+                }
+            }
+        }
+
+        function verifyOrSaveFamilyPin() {
+            const code = appState.familySecurity.currentInput;
+            if (appState.familySecurity.isSettingUp) {
+                const customName = document.getElementById('family-space-name-input').value.trim();
+                if (customName) {
+                    appState.familySecurity.spaceName = customName;
+                    localStorage.setItem('noulapp0_family_name', customName);
+                }
+                appState.familySecurity.pin = code;
+                localStorage.setItem('noulapp0_family_pin', code);
+                appState.familySecurity.unlocked = true;
+                appState.familySecurity.isSettingUp = false;
+                updateFamilyLockIcon();
+                showToast("Code secret Famille enregistré et espace déverrouillé !", "success");
+                switchChatCategory('family');
+            } else {
+                if (code === appState.familySecurity.pin) {
+                    appState.familySecurity.unlocked = true;
+                    updateFamilyLockIcon();
+                    showToast("Espace Famille déverrouillé.", "success");
+                    switchChatCategory('family');
+                } else {
+                    appState.familySecurity.currentInput = '';
+                    updateFamilyPinDots();
+                    showToast("Code secret incorrect. Réessayez.", "error");
+                }
+            }
+        }
+
+        function lockFamilyChat() {
+            appState.familySecurity.unlocked = false;
+            appState.familySecurity.currentInput = '';
+            updateFamilyLockIcon();
+            showToast("Chat Famille verrouillé par code.", "info");
+            switchChatCategory('family');
+        }
+
+        function resetFamilyPinSetup() {
+            appState.familySecurity.pin = '';
+            appState.familySecurity.unlocked = false;
+            localStorage.removeItem('noulapp0_family_pin');
+            updateFamilyLockIcon();
+            openFamilyPinGate();
+            showToast("Définissez un nouveau code PIN familial à 4 chiffres.", "info");
+        }
+
+        function updateFamilyLockIcon() {
+            const badge = document.getElementById('family-lock-badge');
+            if (!badge) return;
+            if (appState.familySecurity.unlocked) {
+                badge.className = 'fa-solid fa-lock-open text-[10px] text-emerald-400';
+            } else {
+                badge.className = 'fa-solid fa-lock text-[10px] text-amber-400';
+            }
+        }
+
+        function changeActiveGroup(val) {
+            appState.activeGroup = val;
+            renderChat();
+        }
+
+        function createNewGroup(e) {
+            e.preventDefault();
+            const name = document.getElementById('new-group-name').value.trim();
+            if (name) {
+                appState.groups.push(name);
+                appState.activeGroup = name;
+                document.getElementById('new-group-name').value = '';
+                closeModal('create-group-modal');
+                switchChatCategory('group');
+                showToast(`Groupe "${name}" créé sur la blockchain !`, "success");
+            }
+        }
+
+        // Gestion des pièces jointes (Photos / Vidéos) en Privé
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const isVideo = file.type.startsWith('video/');
+            const isImage = file.type.startsWith('image/');
+            if (!isVideo && !isImage) {
+                showToast("Seules les photos et vidéos sont autorisées.", "error");
+                return;
+            }
+
+            const url = URL.createObjectURL(file);
+            appState.pendingAttachment = {
+                name: file.name,
+                type: isVideo ? 'video' : 'image',
+                url: url
+            };
+
+            const previewBox = document.getElementById('private-attachment-preview');
+            const thumb = document.getElementById('attachment-thumb');
+            document.getElementById('attachment-name').textContent = file.name;
+
+            if (isImage) {
+                thumb.innerHTML = `<img src="${url}" class="w-full h-full object-cover">`;
+            } else {
+                thumb.innerHTML = `<i class="fa-solid fa-film text-purple-400"></i>`;
+            }
+            previewBox.classList.remove('hidden');
+        }
+
+        function clearAttachment() {
+            appState.pendingAttachment = null;
+            const input = document.getElementById('private-file-input');
+            if (input) input.value = '';
+            document.getElementById('private-attachment-preview').classList.add('hidden');
+        }
+
+        function sendChatMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text && !appState.pendingAttachment) return;
+
+            const currentLocKey = appState.activeChatCategory === 'family'
+                ? 'GLOBAL_FAMILY'
+                : `${appState.location.city}|${appState.location.place}`;
+            const senderName = appState.identityMode === 'ghost' ? appState.ghostId : appState.pseudo;
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            appState.messages.push({
+                id: Date.now(),
+                category: appState.activeChatCategory,
+                groupName: appState.activeChatCategory === 'group' ? appState.activeGroup : null,
+                locationKey: currentLocKey,
+                sender: senderName,
+                hash: appState.blockchainHash,
+                time: timeStr,
+                text: text,
+                attachment: appState.pendingAttachment ? { ...appState.pendingAttachment } : null,
+                isSelf: true
+            });
+
+            input.value = '';
+            clearAttachment();
+            renderChat();
+        }
+
+        function renderChat() {
+            const container = document.getElementById('chat-messages-container');
+            const isFamily = appState.activeChatCategory === 'family';
+            const currentLocKey = isFamily ? 'GLOBAL_FAMILY' : `${appState.location.city}|${appState.location.place}`;
+
+            // Filtrer les messages de la catégorie active
+            let filtered = appState.messages.filter(m => {
+                if (m.category !== appState.activeChatCategory) return false;
+                if (m.category === 'group' && m.groupName !== appState.activeGroup) return false;
+                return m.locationKey === currentLocKey;
+            });
+
+            let html = '';
+
+            // Bannière de bienvenue du salon
+            if (isFamily) {
+                html += `
+                    <div class="text-center my-2">
+                        <span class="inline-block px-3 py-1 rounded-full text-[11px] bg-amber-500/10 border border-amber-500/30 text-amber-300">
+                            <i class="fa-solid fa-house-chimney-user mr-1"></i>
+                            Salon <strong>FAMILLE (${escapeHTML(appState.familySecurity.spaceName)})</strong> • Protégé par Code PIN & E2E
+                        </span>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="text-center my-2">
+                        <span class="inline-block px-3 py-1 rounded-full text-[11px] bg-cyber-card border border-cyber-border text-slate-400">
+                            <i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i>
+                            Canal <strong>${appState.activeChatCategory.toUpperCase()}</strong> • ${appState.location.city} (${appState.location.place})
+                        </span>
+                    </div>
+                `;
+            }
+
+            // MONÉTISATION : Publicité réservée UNIQUEMENT aux applications mobiles et UNIQUEMENT dans le chat GÉNÉRAL
+            if (appState.activeChatCategory === 'general') {
+                html += `
+                    <div class="p-3 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950/60 to-slate-900 border border-indigo-500/30 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center text-indigo-300 shrink-0">
+                                <i class="fa-solid fa-mobile-screen-button text-lg"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[9px] uppercase font-bold px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-300">App Sponsorisée</span>
+                                    <span class="text-xs font-bold text-white truncate">ProtonVPN Mobile</span>
+                                </div>
+                                <p class="text-[11px] text-slate-400 truncate">Protégez votre connexion mobile partout dans le monde.</p>
+                            </div>
+                        </div>
+                        <button onclick="showToast('Redirection vers le store officiel de l’application partenaire.', 'info')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold shrink-0">
+                            Voir l'App
+                        </button>
+                    </div>
+                `;
+            }
+
+            if (filtered.length === 0) {
+                html += `
+                    <div class="py-10 text-center text-slate-500 text-xs space-y-1">
+                        <i class="fa-regular fa-comment-dots text-2xl text-slate-600 mb-1"></i>
+                        <p>Aucun message encore à <strong>${appState.location.place}</strong> dans cette catégorie.</p>
+                        <p>Soyez le premier à lancer la discussion chiffrée !</p>
+                    </div>
+                `;
+            } else {
+                filtered.forEach(msg => {
+                    const alignClass = msg.isSelf ? 'items-end' : 'items-start';
+                    const bubbleClass = msg.isSelf
+                        ? 'bg-gradient-to-br from-cyan-600 to-blue-700 text-white rounded-2xl rounded-tr-sm'
+                        : 'bg-cyber-card border border-cyber-border text-slate-200 rounded-2xl rounded-tl-sm';
+
+                    let attachmentHtml = '';
+                    if (msg.attachment) {
+                        if (msg.attachment.type === 'image') {
+                            attachmentHtml = `<img src="${msg.attachment.url}" alt="Pièce jointe" class="mt-2 rounded-xl max-h-48 w-auto object-cover border border-white/10">`;
+                        } else if (msg.attachment.type === 'video') {
+                            attachmentHtml = `<video src="${msg.attachment.url}" controls class="mt-2 rounded-xl max-h-48 w-full border border-white/10"></video>`;
+                        }
+                    }
+
+                    // Carte spéciale de transfert d'argent Stripe P2P
+                    let transferHtml = '';
+                    if (msg.stripeTransfer) {
+                        transferHtml = `
+                            <div class="mt-1.5 p-3 rounded-xl bg-slate-950/80 border border-emerald-400/50 space-y-1.5 min-w-[210px]">
+                                <div class="flex items-center justify-between text-[10px] font-mono text-emerald-400">
+                                    <span><i class="fa-brands fa-stripe text-sm mr-1"></i> TRANSFERT STRIPE P2P</span>
+                                    <span>CONFIRMÉ ✓</span>
+                                </div>
+                                <div class="text-lg font-extrabold text-white">${escapeHTML(String(msg.stripeTransfer.amount))} € <span class="text-xs font-normal text-slate-300">→ ${escapeHTML(msg.stripeTransfer.recipient)}</span></div>
+                                ${msg.stripeTransfer.note ? `<div class="text-[11px] text-slate-300 italic">"${escapeHTML(msg.stripeTransfer.note)}"</div>` : ''}
+                                <div class="text-[9px] font-mono text-slate-400 pt-1 border-t border-white/10">TxID: ${msg.stripeTransfer.txId}</div>
+                            </div>
+                        `;
+                    }
+
+                    html += `
+                        <div class="flex flex-col ${alignClass}">
+                            <div class="flex items-center gap-1.5 mb-1 px-1">
+                                <span class="text-[11px] font-bold ${msg.isSelf ? 'text-cyan-400' : 'text-purple-300'}">${msg.sender}</span>
+                                <span class="text-[9px] font-mono text-slate-500">${msg.hash}</span>
+                                <span class="text-[10px] text-slate-500">• ${msg.time}</span>
+                            </div>
+                            <div class="max-w-[85%] sm:max-w-[75%] px-3.5 py-2.5 text-xs sm:text-sm shadow-md ${bubbleClass}">
+                                ${msg.text ? `<p class="leading-relaxed break-words">${escapeHTML(msg.text)}</p>` : ''}
+                                ${transferHtml}
+                                ${attachmentHtml}
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            container.innerHTML = html;
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // 7. GESTION DU JOURNAL / NEWS LOCALES
+        function renderNews() {
+            const container = document.getElementById('news-feed-container');
+            const { city, place } = appState.location;
+            const localNews = appState.news.filter(n => n.city === city);
+
+            if (localNews.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-cyber-card border border-cyber-border rounded-2xl p-8 text-center text-xs text-slate-400">
+                        <i class="fa-solid fa-newspaper text-2xl text-slate-600 mb-2"></i>
+                        <p>Aucune actualité publiée pour <strong>${city} (${place})</strong>.</p>
+                        <p class="mt-1">Cliquez sur "Publier une News" pour informer la communauté locale.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = localNews.map(item => `
+                <article class="bg-cyber-card border border-cyber-border rounded-2xl p-4 space-y-2 hover:border-cyan-500/40 transition-all">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-400 font-medium">
+                            <i class="fa-solid fa-location-dot mr-1"></i>${item.city} • ${item.place}
+                        </span>
+                        <span class="text-slate-500">${item.time}</span>
+                    </div>
+                    <h3 class="text-sm sm:text-base font-bold text-white">${escapeHTML(item.title)}</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">${escapeHTML(item.content)}</p>
+                    <div class="pt-2 border-t border-cyber-border/50 flex items-center justify-between text-[10px] font-mono text-slate-400">
+                        <span>Publié par <strong class="text-slate-300">${item.author}</strong> (${item.hash})</span>
+                        <span class="text-emerald-400"><i class="fa-solid fa-check-double"></i> Signé Chain</span>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function submitNewsPost(e) {
+            e.preventDefault();
+            const title = document.getElementById('news-title-input').value.trim();
+            const content = document.getElementById('news-content-input').value.trim();
+            if (!title || !content) return;
+
+            const author = appState.identityMode === 'ghost' ? appState.ghostId : appState.pseudo;
+            appState.news.unshift({
+                id: Date.now(),
+                city: appState.location.city,
+                place: appState.location.place,
+                title: title,
+                content: content,
+                author: author,
+                hash: appState.blockchainHash,
+                time: "À l'instant"
+            });
+
+            document.getElementById('news-title-input').value = '';
+            document.getElementById('news-content-input').value = '';
+            closeModal('post-news-modal');
+            renderNews();
+            showToast("Actualité locale publiée et horodatée !", "success");
+        }
+
+        // 8. GESTION DES ÉVÉNEMENTS & SORTIES
+        function filterEvents(cat) {
+            appState.eventFilter = cat;
+            document.querySelectorAll('.event-filter-btn').forEach(btn => {
+                if (btn.textContent.includes(cat) || (cat === 'all' && btn.textContent === 'Tous')) {
+                    btn.className = 'event-filter-btn active px-3 py-1.5 rounded-full text-xs font-semibold bg-purple-600 text-white whitespace-nowrap';
+                } else {
+                    btn.className = 'event-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-cyber-card text-slate-300 border border-cyber-border whitespace-nowrap';
+                }
+            });
+            renderEvents();
+        }
+
+        function renderEvents() {
+            const container = document.getElementById('events-feed-container');
+            const { city, place } = appState.location;
+
+            let list = appState.events.filter(ev => ev.city === city);
+            if (appState.eventFilter !== 'all') {
+                list = list.filter(ev => ev.category === appState.eventFilter);
+            }
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-cyber-card border border-cyber-border rounded-2xl p-8 text-center text-xs text-slate-400">
+                        <i class="fa-solid fa-calendar-xmark text-2xl text-slate-600 mb-2"></i>
+                        <p>Aucun événement trouvé dans cette catégorie à <strong>${city}</strong>.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = list.map(ev => `
+                <div class="bg-cyber-card border border-cyber-border rounded-2xl p-4 flex flex-col justify-between space-y-3 hover:border-purple-500/40 transition-all">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                                ${ev.category}
+                            </span>
+                            <span class="text-[11px] text-cyan-400 font-medium"><i class="fa-regular fa-clock mr-1"></i>${ev.date}</span>
+                        </div>
+                        <h3 class="text-sm font-bold text-white">${escapeHTML(ev.title)}</h3>
+                        <p class="text-xs text-slate-400 mt-1"><i class="fa-solid fa-map-pin text-rose-400 mr-1"></i>RDV : ${escapeHTML(ev.spot)} (${ev.place})</p>
+                    </div>
+
+                    <div class="pt-2.5 border-t border-cyber-border/60 flex items-center justify-between">
+                        <span class="text-xs text-slate-300"><i class="fa-solid fa-users text-slate-400 mr-1"></i><strong>${ev.participants}</strong> participants</span>
+                        <button onclick="toggleJoinEvent(${ev.id})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${ev.joined ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-purple-600 hover:bg-purple-500 text-white'}">
+                            ${ev.joined ? '✓ Inscrit' : 'Participer'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleJoinEvent(id) {
+            const ev = appState.events.find(e => e.id === id);
+            if (!ev) return;
+            ev.joined = !ev.joined;
+            ev.participants += ev.joined ? 1 : -1;
+            renderEvents();
+            showToast(ev.joined ? `Inscription confirmée pour "${ev.title}"` : `Participation annulée`, "info");
+        }
+
+        function submitEventPost(e) {
+            e.preventDefault();
+            const category = document.getElementById('event-cat-input').value;
+            const title = document.getElementById('event-title-input').value.trim();
+            const date = document.getElementById('event-date-input').value.trim();
+            const spot = document.getElementById('event-spot-input').value.trim();
+
+            appState.events.unshift({
+                id: Date.now(),
+                category: category,
+                city: appState.location.city,
+                place: appState.location.place,
+                title: title,
+                date: date,
+                spot: spot,
+                participants: 1,
+                joined: true
+            });
+
+            document.getElementById('event-title-input').value = '';
+            document.getElementById('event-date-input').value = '';
+            document.getElementById('event-spot-input').value = '';
+            closeModal('post-event-modal');
+            renderEvents();
+            showToast("Événement créé et ajouté à l'agenda local !", "success");
+        }
+
+        // 9. NAVIGATION ENTRE ONGLETS PRINCIPAUX (TCHAT / NEWS / ÉVÉNEMENTS)
+        function switchMainTab(tab) {
+            appState.activeMainTab = tab;
+            ['chat', 'news', 'events'].forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                const navBtn = document.getElementById(`nav-tab-${t}`);
+                if (t === tab) {
+                    sec.classList.remove('hidden');
+                    if (t === 'chat') sec.classList.add('flex');
+                    navBtn.className = 'py-2.5 flex flex-col items-center justify-center gap-1 text-cyan-400 border-t-2 border-cyan-400';
+                } else {
+                    sec.classList.add('hidden');
+                    sec.classList.remove('flex');
+                    navBtn.className = 'py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 hover:text-white border-t-2 border-transparent';
+                }
+            });
+        }
+
+        // 10. GESTION PROFIL, STRIPE & MODALES
+        function switchProfileIdentity(mode) {
+            if (mode === 'ghost') {
+                appState.identityMode = 'ghost';
+                appState.ghostId = 'Fantôme #' + Math.floor(1000 + Math.random() * 9000);
+                appState.blockchainHash = generateBlockchainHash();
+                document.getElementById('modal-pseudo-box').classList.add('hidden');
+                updateUserHeaderBadge();
+                showToast("Mode Fantôme activé : nouvelle clé anonyme générée.", "success");
+            } else {
+                document.getElementById('modal-pseudo-box').classList.remove('hidden');
+            }
+        }
+
+        function saveNewPseudo() {
+            const val = document.getElementById('modal-pseudo-input').value.trim();
+            if (!val) return;
+            appState.identityMode = 'pseudo';
+            appState.pseudo = val.startsWith('@') ? val : '@' + val;
+            document.getElementById('modal-pseudo-box').classList.add('hidden');
+            updateUserHeaderBadge();
+            showToast(`Pseudonyme mis à jour : ${appState.pseudo}`, "success");
+        }
+
+        function selectDonationAmount(amount) {
+            document.getElementById('custom-donation-input').value = amount;
+            document.querySelectorAll('.donation-amt-btn').forEach(btn => {
+                if (btn.textContent.startsWith(amount + ' ')) {
+                    btn.className = 'donation-amt-btn py-2 rounded-xl border-2 border-indigo-500 bg-indigo-500/20 text-sm font-bold text-white';
+                } else {
+                    btn.className = 'donation-amt-btn py-2 rounded-xl border border-cyber-border bg-cyber-bg text-sm font-bold text-white hover:border-indigo-500';
+                }
+            });
+        }
+
+        function processStripePayment(method) {
+            const amount = document.getElementById('custom-donation-input').value || 5;
+            closeModal('stripe-modal');
+            showToast(`Merci ! Don de ${amount} € traité via Stripe (${method}). Reçu signé sur la chaîne.`, "success");
+        }
+
+        // PARTAGE D'ARGENT ENTRE UTILISATEURS VIA STRIPE (P2P)
+        function openStripeP2PModal() {
+            const quickBox = document.getElementById('p2p-quick-recipients');
+            const suggestions = appState.activeChatCategory === 'family'
+                ? ['@Maman', '@Lucas_Frère', 'Foyer Commun']
+                : ['@Camille_Secure', '@Léa_Bdx', '@Marc33'];
+
+            quickBox.innerHTML = suggestions.map(name => `
+                <button type="button" onclick="document.getElementById('p2p-recipient-input').value='${name}'"
+                    class="px-2.5 py-1 rounded-lg bg-cyber-bg border border-cyber-border hover:border-emerald-400 text-[11px] text-slate-300 whitespace-nowrap">
+                    ${name}
+                </button>
+            `).join('');
+
+            openModal('stripe-p2p-modal');
+        }
+
+        function selectP2PAmount(amount) {
+            document.getElementById('p2p-amount-input').value = amount;
+            document.querySelectorAll('.p2p-amt-btn').forEach(btn => {
+                if (btn.textContent.startsWith(amount + ' ')) {
+                    btn.className = 'p2p-amt-btn py-2 rounded-xl border-2 border-emerald-500 bg-emerald-500/20 text-sm font-bold text-white';
+                } else {
+                    btn.className = 'p2p-amt-btn py-2 rounded-xl border border-cyber-border bg-cyber-bg text-sm font-bold text-white hover:border-emerald-400';
+                }
+            });
+        }
+
+        function processStripeP2PTransfer(e) {
+            e.preventDefault();
+            const recipient = document.getElementById('p2p-recipient-input').value.trim();
+            const amount = document.getElementById('p2p-amount-input').value;
+            const note = document.getElementById('p2p-note-input').value.trim();
+            if (!recipient || !amount || Number(amount) <= 0) return;
+
+            const isFamily = appState.activeChatCategory === 'family' && appState.familySecurity.unlocked;
+            const targetCat = isFamily ? 'family' : appState.activeChatCategory;
+            const currentLocKey = isFamily ? 'GLOBAL_FAMILY' : `${appState.location.city}|${appState.location.place}`;
+            const senderName = appState.identityMode === 'ghost' ? appState.ghostId : appState.pseudo;
+            const now = new Date();
+            const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            const txId = 'pi_stripe_' + Math.random().toString(36).substring(2, 10).toUpperCase();
+
+            appState.messages.push({
+                id: Date.now(),
+                category: targetCat,
+                groupName: targetCat === 'group' ? appState.activeGroup : null,
+                locationKey: currentLocKey,
+                sender: senderName,
+                hash: appState.blockchainHash,
+                time: timeStr,
+                text: '',
+                stripeTransfer: {
+                    recipient: recipient,
+                    amount: amount,
+                    note: note,
+                    txId: txId
+                },
+                isSelf: true
+            });
+
+            document.getElementById('p2p-note-input').value = '';
+            closeModal('stripe-p2p-modal');
+            renderChat();
+            showToast(`Transfert Stripe de ${amount} € envoyé à ${recipient} !`, "success");
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success'
+                ? 'bg-emerald-950/95 border-emerald-500 text-emerald-200'
+                : type === 'error'
+                ? 'bg-rose-950/95 border-rose-500 text-rose-200'
+                : 'bg-slate-900/95 border-cyan-500 text-cyan-200';
+
+            toast.className = `px-4 py-2.5 rounded-xl border text-xs font-medium shadow-xl backdrop-blur-md transition-all transform translate-y-0 ${colors}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+            }[tag]));
+        }
+    </script>
+</body>
+</html>
